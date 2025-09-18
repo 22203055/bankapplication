@@ -1,0 +1,169 @@
+import java.util.*;
+
+// ---------------- Base Class (Book) ----------------
+abstract class Book {
+    private int id;
+    private String title;
+    private String author;
+    private boolean isAvailable;
+
+    public Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.isAvailable = true;
+    }
+
+    // Encapsulation: Getters & Setters
+    public int getId() {
+        return id;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public String getAuthor() {
+        return author;
+    }
+    public boolean isAvailable() {
+        return isAvailable;
+    }
+    public void setAvailable(boolean available) {
+        this.isAvailable = available;
+    }
+
+    // Abstraction: Each subclass defines its own details
+    public abstract String getBookType();
+
+    @Override
+    public String toString() {
+        return "[" + getBookType() + "] " + id + " | " + title + " by " + author + " | " +
+                (isAvailable ? "Available" : "Not Available");
+    }
+}
+
+// ---------------- Derived Class: PrintedBook ----------------
+class PrintedBook extends Book {
+    private int pageCount;
+
+    public PrintedBook(int id, String title, String author, int pageCount) {
+        super(id, title, author);
+        this.pageCount = pageCount;
+    }
+
+    @Override
+    public String getBookType() {
+        return "Printed Book (" + pageCount + " pages)";
+    }
+}
+
+// ---------------- Derived Class: EBook ----------------
+class EBook extends Book {
+    private double fileSizeMB;
+
+    public EBook(int id, String title, String author, double fileSizeMB) {
+        super(id, title, author);
+        this.fileSizeMB = fileSizeMB;
+    }
+
+    @Override
+    public String getBookType() {
+        return "E-Book (" + fileSizeMB + " MB)";
+    }
+}
+
+// ---------------- Library Class ----------------
+class Library {
+    private List<Book> books = new ArrayList<>();
+
+    // Add a book (Polymorphism: Works for both EBook and PrintedBook)
+    public void addBook(Book book) {
+        books.add(book);
+        System.out.println("✅ Added: " + book.getTitle());
+    }
+
+    // Show all books
+    public void showBooks() {
+        if (books.isEmpty()) {
+            System.out.println("No books in library.");
+            return;
+        }
+        System.out.println("\n📚 Library Books:");
+        for (Book b : books) {
+            System.out.println(b);
+        }
+    }
+
+    // Borrow a book
+    public void borrowBook(int id) {
+        for (Book b : books) {
+            if (b.getId() == id) {
+                if (b.isAvailable()) {
+                    b.setAvailable(false);
+                    System.out.println("You borrowed: " + b.getTitle());
+                } else {
+                    System.out.println("❌ Book is already borrowed.");
+                }
+                return;
+            }
+        }
+        System.out.println("❌ Book not found.");
+    }
+
+    // Return a book
+    public void returnBook(int id) {
+        for (Book b : books) {
+            if (b.getId() == id) {
+                if (!b.isAvailable()) {
+                    b.setAvailable(true);
+                    System.out.println("You returned: " + b.getTitle());
+                } else {
+                    System.out.println("❌ Book was not borrowed.");
+                }
+                return;
+            }
+        }
+        System.out.println("❌ Book not found.");
+    }
+}
+
+// ---------------- Main Class ----------------
+public class LibraryManagement {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Library library = new Library();
+
+        // Add different types of books
+        library.addBook(new PrintedBook(1, "Java Basics", "James Gosling", 350));
+        library.addBook(new EBook(2, "Effective Java", "Joshua Bloch", 2.5));
+        library.addBook(new PrintedBook(3, "Clean Code", "Robert C. Martin", 450));
+
+        while (true) {
+            System.out.println("\n====== Library Menu ======");
+            System.out.println("1. Show Books");
+            System.out.println("2. Borrow Book");
+            System.out.println("3. Return Book");
+            System.out.println("4. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> library.showBooks();
+                case 2 -> {
+                    System.out.print("Enter Book ID to borrow: ");
+                    int id = sc.nextInt();
+                    library.borrowBook(id);
+                }
+                case 3 -> {
+                    System.out.print("Enter Book ID to return: ");
+                    int id = sc.nextInt();
+                    library.returnBook(id);
+                }
+                case 4 -> {
+                    System.out.println("Exiting... 👋");
+                    return;
+                }
+                default -> System.out.println("❌ Invalid choice!");
+            }
+        }
+    }
+}
